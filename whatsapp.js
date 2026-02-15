@@ -86,7 +86,19 @@ async function startSock(userId) {
     });
 
     client.on('authenticated', () => {
+      // In some environments `ready` is delayed after QR scan; mark as connected
+      // so frontend status reflects successful link immediately.
+      userSession.connected = true;
+      userSession.qr = '';
       console.log(`🔐 Authentication successful for user ${userId}`);
+    });
+
+    client.on('change_state', (state) => {
+      if (state === 'CONNECTED') {
+        userSession.connected = true;
+        userSession.qr = '';
+      }
+      console.log(`🔄 State changed for user ${userId}: ${state}`);
     });
 
     client.on('auth_failure', (msg) => {
