@@ -69,6 +69,7 @@ async function startSock(userId) {
       }
     });
 
+    // ✅ QR EVENT
     client.on('qr', (qr) => {
       qrcode.toDataURL(qr, (err, url) => {
         if (!err) {
@@ -78,6 +79,7 @@ async function startSock(userId) {
       });
     });
 
+    // ✅ READY EVENT
     client.on('ready', () => {
       userSession.connected = true;
       userSession.qr = '';
@@ -85,10 +87,23 @@ async function startSock(userId) {
       console.log(`✅ WhatsApp connected successfully for user ${userId}!`);
     });
 
+    // ✅ AUTHENTICATED (UPDATED — connected true)
     client.on('authenticated', () => {
+      userSession.connected = true;
+      userSession.qr = '';
       console.log(`🔐 Authentication successful for user ${userId}`);
     });
 
+    // ✅ CHANGE STATE (ADDED — SAFE)
+    client.on('change_state', (state) => {
+      if (state === 'CONNECTED') {
+        userSession.connected = true;
+        userSession.qr = '';
+      }
+      console.log(`🔄 State changed for user ${userId}: ${state}`);
+    });
+
+    // ✅ AUTH FAILURE
     client.on('auth_failure', (msg) => {
       console.log(`❌ Authentication failed for user ${userId}:`, msg);
       userSession.connected = false;
@@ -96,6 +111,7 @@ async function startSock(userId) {
       userSession.isStarting = false;
     });
 
+    // ✅ DISCONNECTED
     client.on('disconnected', async (reason) => {
       console.log(`📴 Client disconnected for user ${userId}:`, reason);
       userSession.connected = false;
@@ -112,6 +128,7 @@ async function startSock(userId) {
       }
     });
 
+    // ✅ LOADING SCREEN
     client.on('loading_screen', (percent, message) => {
       console.log(`⏳ Loading for user ${userId}:`, percent, message);
     });
